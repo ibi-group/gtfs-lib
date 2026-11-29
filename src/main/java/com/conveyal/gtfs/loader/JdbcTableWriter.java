@@ -1229,6 +1229,15 @@ public class JdbcTableWriter implements TableWriter {
     }
 
     /**
+     * Check whether a table exists in the given namespace (schema) using the current connection.
+     */
+    private boolean tableExistsInNamespace(String namespace, String tableName) throws SQLException {
+        try (ResultSet tables = connection.getMetaData().getTables(null, namespace, tableName, null)) {
+            return tables.next();
+        }
+    }
+
+    /**
      * Finds the set of tables that reference the parent entity being updated.
      */
     private static Set<Table> getReferencingTables(Table table) {
@@ -1366,6 +1375,12 @@ public class JdbcTableWriter implements TableWriter {
             deleteDescendants(table.name, keyValue);
         }
         for (Table referencingTable : referencingTables) {
+            // Namespaces created before a table was added to gtfs-lib (e.g., pathways) may not contain it. There can
+            // be no references in a table that does not exist, so skip it instead of failing the update/delete.
+            if (!tableExistsInNamespace(namespace, referencingTable.name)) {
+                LOG.info("Table {}.{} does not exist. Skipping references check.", namespace, referencingTable.name);
+                continue;
+            }
             // Update/delete foreign references that match the key value.
             String refTableName = String.join(".", namespace, referencingTable.name);
             int result;

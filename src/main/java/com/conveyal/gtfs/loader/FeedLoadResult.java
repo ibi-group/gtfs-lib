@@ -39,6 +39,8 @@ public class FeedLoadResult implements Serializable {
     public TableLoadResult stops;
     public TableLoadResult stopTimes;
     public TableLoadResult transfers;
+    public TableLoadResult levels;
+    public TableLoadResult pathways;
     public TableLoadResult trips;
     public TableLoadResult translations;
     public TableLoadResult attributions;
@@ -84,6 +86,8 @@ public class FeedLoadResult implements Serializable {
         stops = new TableLoadResult();
         stopTimes = new TableLoadResult();
         transfers = new TableLoadResult();
+        levels = new TableLoadResult();
+        pathways = new TableLoadResult();
         trips = new TableLoadResult();
         translations = new TableLoadResult();
         attributions = new TableLoadResult();

@@ -1,0 +1,8 @@
+stop_id,stop_code,stop_name,stop_desc,stop_lat,stop_lon,zone_id,stop_url,location_type,parent_station,stop_timezone,wheelchair_boarding,level_id,platform_code
+4u6g,,Butler Ln,,37.0612132,-122.0074332,,,0,,,,,
+johv,,Scotts Valley Dr & Victor Sq,,37.0590172,-122.0096058,,,0,,,,,
+123,,Parent Station,,37.0666,-122.0777,,,1,,,1,,
+1234,,Child Stop,,37.06662,-122.07772,,,0,123,,1,L1,1
+entrance_1,,Main Entrance,,37.06655,-122.07765,,,2,123,,1,L0,
+node_1,,Mezzanine Node,,37.06658,-122.07768,,,3,123,,,L0,
+boarding_1,,Boarding Area A,,37.06663,-122.07773,,,4,1234,,1,L1,

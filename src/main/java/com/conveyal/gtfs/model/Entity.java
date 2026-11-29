@@ -117,6 +117,19 @@ public abstract class Entity implements Serializable {
         else statement.setDouble(oneBasedIndex, value);
     }
 
+    /**
+     * Like {@link #setDoubleParameter}, but also treats NaN (used by {@link Loader#getDoubleField} for empty values)
+     * as a missing value.
+     */
+    public static void setOptionalDoubleParameter (PreparedStatement statement, int oneBasedIndex, double value) throws SQLException {
+        setDoubleParameter(statement, oneBasedIndex, Double.isNaN(value) ? DOUBLE_MISSING : value);
+    }
+
+    /** Whether a double value represents a missing (empty) value. */
+    public static boolean isMissing (double value) {
+        return Double.isNaN(value) || value == DOUBLE_MISSING;
+    }
+
     /* A class that can produce Entities from CSV, and record errors that occur in the process. */
     // This is almost a GTFSTable... rename?
     public static abstract class Loader<E extends Entity> {
@@ -489,6 +502,15 @@ public abstract class Entity implements Serializable {
 
             // integer divide is fine as we've subtracted off remainders
             return String.format("%02d:%02d:%02d", secsSinceMidnight / 3600, minutes / 60, seconds);
+        }
+
+        /**
+         * Write an optional double value without rounding or trailing zeros. Missing values (NaN or
+         * {@link #DOUBLE_MISSING}) are written as "".
+         */
+        protected void writeOptionalDoubleField (double val) throws IOException {
+            if (isMissing(val)) writeStringField("");
+            else writeStringField(java.math.BigDecimal.valueOf(val).stripTrailingZeros().toPlainString());
         }
 
         protected void writeIntField (Integer val) throws IOException {
