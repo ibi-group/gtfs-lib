@@ -171,7 +171,9 @@ public class JdbcGtfsLoader {
             result.feedInfo = load(Table.FEED_INFO);
             result.shapes = load(Table.SHAPES);
             result.patterns = load(Table.PATTERNS); // refs shapes and routes.
-            result.stops = load(Table.STOPS);
+            result.levels = load(Table.LEVELS);
+            result.stops = load(Table.STOPS); // refs levels.
+            result.pathways = load(Table.PATHWAYS); // refs stops.
             result.fareRules = load(Table.FARE_RULES);
             result.trips = load(Table.TRIPS); // refs routes
             result.transfers = load(Table.TRANSFERS); // refs trips.

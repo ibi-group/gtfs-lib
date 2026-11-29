@@ -112,6 +112,9 @@ public class JdbcGtfsSnapshotter {
             result.scheduleExceptions = createScheduleExceptionsTable();
             result.shapes = copy(Table.SHAPES, true);
             result.stops = copy(Table.STOPS, true);
+            // GTFS-Pathways.
+            result.levels = copy(Table.LEVELS, true);
+            result.pathways = copy(Table.PATHWAYS, true);
             // TODO: Should we defer index creation on stop times?
             // Copying all tables for STIF w/ stop times idx = 156 sec; w/o = 28 sec
             // Other feeds w/ stop times AC Transit = 3 sec; Brooklyn bus =

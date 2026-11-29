@@ -10,6 +10,8 @@ import com.conveyal.gtfs.graphql.fetchers.RowCountFetcher;
 import com.conveyal.gtfs.graphql.fetchers.SQLColumnFetcher;
 import com.conveyal.gtfs.graphql.fetchers.SourceObjectFetcher;
 import com.conveyal.gtfs.model.BookingRule;
+import com.conveyal.gtfs.model.Level;
+import com.conveyal.gtfs.model.Pathway;
 import com.conveyal.gtfs.model.Location;
 import com.conveyal.gtfs.model.LocationGroup;
 import com.conveyal.gtfs.model.LocationGroupStop;
@@ -318,6 +320,35 @@ public class GraphQLGtfsSchema {
         .field(MapFetcher.field("field_value"))
         .build();
 
+    // Represents rows from levels.txt (GTFS-Pathways)
+    public static final GraphQLObjectType levelType = newObject()
+        .name("level")
+        .description("A level within a station from a GTFS levels.txt table")
+        .field(MapFetcher.field("id", GraphQLInt))
+        .field(MapFetcher.field(Level.LEVEL_ID_NAME))
+        .field(MapFetcher.field(Level.LEVEL_INDEX_NAME, GraphQLFloat))
+        .field(MapFetcher.field(Level.LEVEL_NAME_NAME))
+        .build();
+
+    // Represents rows from pathways.txt (GTFS-Pathways)
+    public static final GraphQLObjectType pathwayType = newObject()
+        .name("pathway")
+        .description("A pathway linking two locations within a station from a GTFS pathways.txt table")
+        .field(MapFetcher.field("id", GraphQLInt))
+        .field(MapFetcher.field(Pathway.PATHWAY_ID_NAME))
+        .field(MapFetcher.field(Pathway.FROM_STOP_ID_NAME))
+        .field(MapFetcher.field(Pathway.TO_STOP_ID_NAME))
+        .field(MapFetcher.field(Pathway.PATHWAY_MODE_NAME, GraphQLInt))
+        .field(MapFetcher.field(Pathway.IS_BIDIRECTIONAL_NAME, GraphQLInt))
+        .field(MapFetcher.field(Pathway.LENGTH_NAME, GraphQLFloat))
+        .field(MapFetcher.field(Pathway.TRAVERSAL_TIME_NAME, GraphQLInt))
+        .field(MapFetcher.field(Pathway.STAIR_COUNT_NAME, GraphQLInt))
+        .field(MapFetcher.field(Pathway.MAX_SLOPE_NAME, GraphQLFloat))
+        .field(MapFetcher.field(Pathway.MIN_WIDTH_NAME, GraphQLFloat))
+        .field(MapFetcher.field(Pathway.SIGNPOSTED_AS_NAME))
+        .field(MapFetcher.field(Pathway.REVERSED_SIGNPOSTED_AS_NAME))
+        .build();
+
     // Represents rows from routes.txt
     public static final GraphQLObjectType routeType = newObject()
         .name("route")
@@ -441,6 +472,7 @@ public class GraphQLGtfsSchema {
         .field(MapFetcher.field(Stop.STOP_TIMEZONE_FIELD))
         .field(MapFetcher.field(Stop.PARENT_STATION_FIELD))
         .field(MapFetcher.field(Stop.PLATFORM_CODE_FIELD))
+        .field(MapFetcher.field(Stop.LEVEL_ID_FIELD))
         .field(MapFetcher.field(Stop.LOCATION_TYPE_FIELD, GraphQLInt))
         .field(MapFetcher.field(Stop.WHEELCHAIR_BOARDING_FIELD, GraphQLInt))
         .field(MapFetcher.field(Stop.STOP_AREA_IDS_FIELD))
@@ -953,6 +985,21 @@ public class GraphQLGtfsSchema {
             .field(GraphQLUtil.field("services", serviceType, buildArgs()))
             .field(GraphQLUtil.field("attributions", attributionsType, buildArgs()))
             .field(GraphQLUtil.field("translations", translationsType, buildArgs()))
+            // GTFS-Pathways.
+            .field(GraphQLUtil.field(
+                Level.TABLE_NAME,
+                levelType,
+                GraphQLUtil.buildArgs(multiStringArg(Level.LEVEL_ID_NAME))
+            ))
+            .field(GraphQLUtil.field(
+                Pathway.TABLE_NAME,
+                pathwayType,
+                GraphQLUtil.buildArgs(
+                    multiStringArg(Pathway.PATHWAY_ID_NAME),
+                    multiStringArg(Pathway.FROM_STOP_ID_NAME),
+                    multiStringArg(Pathway.TO_STOP_ID_NAME)
+                )
+            ))
             .fields(faresV2FieldDefinitions)
             .build();
     }

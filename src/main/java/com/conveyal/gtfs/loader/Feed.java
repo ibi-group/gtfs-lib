@@ -54,6 +54,8 @@ public class Feed {
     public final TableReader<FareLegJoinRule> fareLegJoinRules;
     public final TableReader<FareTransferRule> fareTransferRules;
     public final TableReader<Network> networks;
+    public final TableReader<Level> levels;
+    public final TableReader<Pathway> pathways;
     public final TableReader<RiderCategory> riderCategories;
 
     /**
@@ -90,6 +92,8 @@ public class Feed {
         fareLegJoinRules = new JDBCTableReader(Table.FARE_LEG_JOIN_RULES, dataSource, databaseSchemaPrefix, EntityPopulator.FARE_LEG_JOIN_RULE);
         fareTransferRules = new JDBCTableReader(Table.FARE_TRANSFER_RULES, dataSource, databaseSchemaPrefix, EntityPopulator.FARE_TRANSFER_RULE);
         networks = new JDBCTableReader(Table.NETWORKS, dataSource, databaseSchemaPrefix, EntityPopulator.NETWORK);
+        levels = new JDBCTableReader(Table.LEVELS, dataSource, databaseSchemaPrefix, EntityPopulator.LEVEL);
+        pathways = new JDBCTableReader(Table.PATHWAYS, dataSource, databaseSchemaPrefix, EntityPopulator.PATHWAY);
         riderCategories = new JDBCTableReader(Table.RIDER_CATEGORIES, dataSource, databaseSchemaPrefix, EntityPopulator.RIDER_CATEGORY);
     }
 

@@ -130,6 +130,9 @@ public class GTFSFeed implements Cloneable, Closeable {
     public final Map<String, FareLegJoinRule> fare_leg_join_rules;
     public final Map<String, FareTransferRule> fare_transfer_rules;
     public final Map<String, Network> networks;
+    /* GTFS-Pathways. */
+    public final Map<String, Level> levels;
+    public final Map<String, Pathway> pathways;
     public final Map<String, RouteNetwork> route_networks;
     public final Map<String, RiderCategory> rider_categories;
 
@@ -207,8 +210,12 @@ public class GTFSFeed implements Cloneable, Closeable {
             Route.mergeRouteNetworks(routes, route_networks);
         }
         new ShapePoint.Loader(this).loadTable(zip);
+        // Level must be loaded before Stop because Stop references Level (stops#level_id).
+        new Level.Loader(this).loadTable(zip);
         // Stop and Area must be loaded before StopArea because StopArea references both of them.
         new Stop.Loader(this).loadTable(zip);
+        // Pathway references Stop.
+        new Pathway.Loader(this).loadTable(zip);
         new Area.Loader(this).loadTable(zip);
         new StopArea.Loader(this).loadTable(zip);
         if (!stop_areas.isEmpty()) {
@@ -275,6 +282,8 @@ public class GTFSFeed implements Cloneable, Closeable {
             }
             new ShapePoint.Writer(this).writeTable(zip);
             new Transfer.Writer(this).writeTable(zip);
+            if (!this.levels.isEmpty()) new Level.Writer(this).writeTable(zip);
+            if (!this.pathways.isEmpty()) new Pathway.Writer(this).writeTable(zip);
             new Trip.Writer(this).writeTable(zip);
             new StopTime.Writer(this).writeTable(zip);
             new Pattern.Writer(this).writeTable(zip);
@@ -728,6 +737,8 @@ public class GTFSFeed implements Cloneable, Closeable {
         fare_transfer_rules = db.getTreeMap("fare_transfer_rules");
         feedInfo = db.getTreeMap("feed_info");
         networks = db.getTreeMap("networks");
+        levels = db.getTreeMap(Level.TABLE_NAME);
+        pathways = db.getTreeMap(Pathway.TABLE_NAME);
         routes = db.getTreeMap("routes");
         route_networks = db.getTreeMap("route_networks");
         trips = db.getTreeMap("trips");

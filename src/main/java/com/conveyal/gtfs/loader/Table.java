@@ -25,10 +25,12 @@ import com.conveyal.gtfs.model.FareProduct;
 import com.conveyal.gtfs.model.FareRule;
 import com.conveyal.gtfs.model.FareTransferRule;
 import com.conveyal.gtfs.model.FeedInfo;
+import com.conveyal.gtfs.model.Level;
 import com.conveyal.gtfs.model.Frequency;
 import com.conveyal.gtfs.model.Location;
 import com.conveyal.gtfs.model.LocationShape;
 import com.conveyal.gtfs.model.Network;
+import com.conveyal.gtfs.model.Pathway;
 import com.conveyal.gtfs.model.Pattern;
 import com.conveyal.gtfs.model.PatternStop;
 import com.conveyal.gtfs.model.RiderCategory;
@@ -275,6 +277,16 @@ public class Table {
     .addPrimaryKey()
     .addPrimaryKeyNames("pattern_id");
 
+    // GTFS-Pathways. Must come before STOPS, which references it via stops#level_id.
+    public static final Table LEVELS = new Table(Level.TABLE_NAME, Level.class, OPTIONAL,
+        new StringField(Level.LEVEL_ID_NAME, REQUIRED),
+        new DoubleField(Level.LEVEL_INDEX_NAME, REQUIRED, -Double.MAX_VALUE, Double.MAX_VALUE, -1),
+        new StringField(Level.LEVEL_NAME_NAME, OPTIONAL)
+    )
+    .restrictDelete()
+    .addPrimaryKey()
+    .addPrimaryKeyNames(Level.LEVEL_ID_NAME);
+
     public static final Table STOPS = new Table("stops", Stop.class, REQUIRED,
         new StringField("stop_id", REQUIRED),
         new StringField("stop_code", OPTIONAL),
@@ -300,6 +312,7 @@ public class Table {
         new StringField("stop_timezone", OPTIONAL),
         new ShortField("wheelchair_boarding", OPTIONAL, 2),
         new StringField("platform_code", OPTIONAL),
+        new StringField(Stop.LEVEL_ID_FIELD, OPTIONAL).isReferenceTo(LEVELS),
         new StringField("stop_area_ids", OPTIONAL)
     ).restrictDelete()
     .addPrimaryKey()
@@ -522,6 +535,25 @@ public class Table {
     .hasCompoundKey()
     .addPrimaryKeyNames("from_stop_id", "to_stop_id", "from_trip_id", "to_trip_id", "from_route_id", "to_route_id");
 
+    // GTFS-Pathways. Must come after STOPS to which it has references.
+    public static final Table PATHWAYS = new Table(Pathway.TABLE_NAME, Pathway.class, OPTIONAL,
+        new StringField(Pathway.PATHWAY_ID_NAME, REQUIRED),
+        new StringField(Pathway.FROM_STOP_ID_NAME, REQUIRED).isReferenceTo(STOPS),
+        new StringField(Pathway.TO_STOP_ID_NAME, REQUIRED).isReferenceTo(STOPS),
+        new ShortField(Pathway.PATHWAY_MODE_NAME, REQUIRED, Pathway.MAX_PATHWAY_MODE),
+        new ShortField(Pathway.IS_BIDIRECTIONAL_NAME, REQUIRED, 1),
+        new DoubleField(Pathway.LENGTH_NAME, OPTIONAL, 0, Double.MAX_VALUE, -1),
+        new IntegerField(Pathway.TRAVERSAL_TIME_NAME, OPTIONAL, 1, Integer.MAX_VALUE),
+        // Negative when the stairs go down from from_stop_id to to_stop_id.
+        new IntegerField(Pathway.STAIR_COUNT_NAME, OPTIONAL, Integer.MIN_VALUE + 1, Integer.MAX_VALUE),
+        new DoubleField(Pathway.MAX_SLOPE_NAME, OPTIONAL, -Double.MAX_VALUE, Double.MAX_VALUE, -1),
+        new DoubleField(Pathway.MIN_WIDTH_NAME, OPTIONAL, 0, Double.MAX_VALUE, -1),
+        new StringField(Pathway.SIGNPOSTED_AS_NAME, OPTIONAL),
+        new StringField(Pathway.REVERSED_SIGNPOSTED_AS_NAME, OPTIONAL)
+    )
+    .addPrimaryKey()
+    .addPrimaryKeyNames(Pathway.PATHWAY_ID_NAME);
+
     public static final Table BOOKING_RULES = new Table(BookingRule.TABLE_NAME, BookingRule.class, OPTIONAL,
         new StringField(BookingRule.BOOKING_RULE_ID_NAME, REQUIRED),
         new ShortField(BookingRule.BOOKING_TYPE_NAME, OPTIONAL, 2),
@@ -646,7 +678,9 @@ public class Table {
         ROUTES,
         PATTERNS,
         SHAPES,
+        LEVELS,
         STOPS,
+        PATHWAYS,
         LOCATIONS,
         LOCATION_GROUP,
         LOCATION_GROUP_STOPS,

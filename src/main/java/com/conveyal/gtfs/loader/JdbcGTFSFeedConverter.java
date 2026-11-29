@@ -118,7 +118,9 @@ public class JdbcGTFSFeedConverter {
             copyEntityToSql(fareRules, Table.FARE_RULES);
             copyEntityToSql(gtfsFeed.feedInfo.values(), Table.FEED_INFO);
             copyEntityToSql(gtfsFeed.shape_points.values(), Table.SHAPES);
+            copyEntityToSql(gtfsFeed.levels.values(), Table.LEVELS);
             copyEntityToSql(gtfsFeed.stops.values(), Table.STOPS);
+            copyEntityToSql(gtfsFeed.pathways.values(), Table.PATHWAYS);
             copyEntityToSql(gtfsFeed.transfers.values(), Table.TRANSFERS);
             copyEntityToSql(gtfsFeed.trips.values(), Table.TRIPS); // refs routes
             copyEntityToSql(frequencies, Table.FREQUENCIES); // refs trips
