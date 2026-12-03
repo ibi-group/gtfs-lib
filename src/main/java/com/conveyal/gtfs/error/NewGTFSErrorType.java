@@ -58,7 +58,7 @@ public enum NewGTFSErrorType {
     FLEX_MISSING_FARE_RULE(Priority.HIGH, "A location zone_id must reference a fare rule (contains_id, destination_id or origin_id)."),
     FLOATING_FORMAT(Priority.MEDIUM, "Incorrect floating point number format."),
     FREQUENCY_PERIOD_OVERLAP(Priority.MEDIUM, "A frequency for a trip overlaps with another frequency defined for the same trip."),
-    GEO_JSON_PARSING(Priority.LOW, "Unable to parse the locations.geojson file. Make sure the file conforms to the GeoJSON standard and supported geometry types are used."),
+    GEO_JSON_PARSING(Priority.LOW, "Unable to parse the locations.geojson file. Make sure the file conforms to the GeoJSON standard and DataTools supported geometry types are used."),
     ILLEGAL_FIELD_VALUE(Priority.MEDIUM, "Fields may not contain tabs, carriage returns or new lines."),
     INTEGER_FORMAT(Priority.MEDIUM, "Incorrect integer format."),
     LANGUAGE_FORMAT(Priority.LOW, "Language should be specified with a valid BCP47 tag."),

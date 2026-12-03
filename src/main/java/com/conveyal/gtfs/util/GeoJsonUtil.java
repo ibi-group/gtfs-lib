@@ -50,7 +50,7 @@ public class GeoJsonUtil {
     public static final String GEOMETRY_TYPE_POLYLINE = "polyline";
     public static final String GEOMETRY_TYPE_POLYGON = "polygon";
     public static final String GEOMETRY_TYPE_UNKNOWN = "UNKNOWN";
-    public static final String UNSUPPORTED_GEOMETRY_TYPE_MESSAGE = "Geometry type %s unknown or not supported.";
+    public static final String UNSUPPORTED_GEOMETRY_TYPE_MESSAGE = "Geometry type %s unknown or not supported by DataTools.";
     private static final String STOP_NAME = "stop_name";
     private static final String STOP_DESC = "stop_desc";
     private static final String ZONE_ID = "zone_id";
@@ -229,7 +229,7 @@ public class GeoJsonUtil {
                     List<LineString> lineStrings = polygon.getRings();
                     if (lineStrings.size() > 1) {
                         logErrorMessage(
-                            "Polygon has multiple line strings, this is not supported yet. Only the " +
+                            "Polygon has multiple line strings, this is not supported yet by DataTools. Only the " +
                                 "first line string will be processed.",
                             errors
                         );
