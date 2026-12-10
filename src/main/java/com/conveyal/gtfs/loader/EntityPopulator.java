@@ -18,7 +18,9 @@ import com.conveyal.gtfs.model.FareMedia;
 import com.conveyal.gtfs.model.FareProduct;
 import com.conveyal.gtfs.model.FareTransferRule;
 import com.conveyal.gtfs.model.Frequency;
+import com.conveyal.gtfs.model.Level;
 import com.conveyal.gtfs.model.Network;
+import com.conveyal.gtfs.model.Pathway;
 import com.conveyal.gtfs.model.Pattern;
 import com.conveyal.gtfs.model.PatternStop;
 import com.conveyal.gtfs.model.RiderCategory;
@@ -219,6 +221,7 @@ public interface EntityPopulator<T> {
         stop.location_type  = getIntIfPresent(result, Stop.LOCATION_TYPE_FIELD, columnForName);
         stop.wheelchair_boarding = getIntIfPresent(result, Stop.WHEELCHAIR_BOARDING_FIELD, columnForName);
         stop.platform_code  = getStringIfPresent(result, Stop.PLATFORM_CODE_FIELD, columnForName);
+        stop.level_id       = getStringIfPresent(result, Stop.LEVEL_ID_FIELD, columnForName);
         stop.stop_area_ids  = getStringIfPresent(result, Stop.STOP_AREA_IDS_FIELD, columnForName);
         return stop;
     };
@@ -398,6 +401,31 @@ public interface EntityPopulator<T> {
         network.network_id = getStringIfPresent(result, Network.NETWORK_ID_NAME, columnForName);
         network.network_name = getStringIfPresent(result, Network.NETWORK_NAME_NAME, columnForName);
         return network;
+    };
+
+    EntityPopulator<Level> LEVEL = (result, columnForName) -> {
+        Level level = new Level();
+        level.level_id = getStringIfPresent(result, Level.LEVEL_ID_NAME, columnForName);
+        level.level_index = getDoubleIfPresent(result, Level.LEVEL_INDEX_NAME, columnForName);
+        level.level_name = getStringIfPresent(result, Level.LEVEL_NAME_NAME, columnForName);
+        return level;
+    };
+
+    EntityPopulator<Pathway> PATHWAY = (result, columnForName) -> {
+        Pathway pathway = new Pathway();
+        pathway.pathway_id = getStringIfPresent(result, Pathway.PATHWAY_ID_NAME, columnForName);
+        pathway.from_stop_id = getStringIfPresent(result, Pathway.FROM_STOP_ID_NAME, columnForName);
+        pathway.to_stop_id = getStringIfPresent(result, Pathway.TO_STOP_ID_NAME, columnForName);
+        pathway.pathway_mode = getIntIfPresent(result, Pathway.PATHWAY_MODE_NAME, columnForName);
+        pathway.is_bidirectional = getIntIfPresent(result, Pathway.IS_BIDIRECTIONAL_NAME, columnForName);
+        pathway.length = getDoubleIfPresent(result, Pathway.LENGTH_NAME, columnForName);
+        pathway.traversal_time = getIntIfPresent(result, Pathway.TRAVERSAL_TIME_NAME, columnForName);
+        pathway.stair_count = getIntIfPresent(result, Pathway.STAIR_COUNT_NAME, columnForName);
+        pathway.max_slope = getDoubleIfPresent(result, Pathway.MAX_SLOPE_NAME, columnForName);
+        pathway.min_width = getDoubleIfPresent(result, Pathway.MIN_WIDTH_NAME, columnForName);
+        pathway.signposted_as = getStringIfPresent(result, Pathway.SIGNPOSTED_AS_NAME, columnForName);
+        pathway.reversed_signposted_as = getStringIfPresent(result, Pathway.REVERSED_SIGNPOSTED_AS_NAME, columnForName);
+        return pathway;
     };
 
     EntityPopulator<RiderCategory> RIDER_CATEGORY = (result, columnForName) -> {

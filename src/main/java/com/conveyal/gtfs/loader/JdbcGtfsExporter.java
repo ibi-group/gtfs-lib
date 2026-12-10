@@ -328,6 +328,9 @@ public class JdbcGtfsExporter {
                 result.stopTimes = export(result.isGTFSFlex(), Table.STOP_TIMES, connection);
             }
             result.transfers = export(Table.TRANSFERS, connection);
+            // GTFS-Pathways.
+            result.levels = export(Table.LEVELS, connection);
+            result.pathways = export(Table.PATHWAYS, connection);
             if (fromEditor) {
                 // Generate filter SQL for trips if exporting a feed/schema that represents an editor snapshot.
                 // The filter clause for trips requires an inner join on the routes table and the same where check on

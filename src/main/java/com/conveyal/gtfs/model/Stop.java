@@ -50,6 +50,7 @@ public class Stop extends Entity {
     public int wheelchair_boarding;
     public String feed_id;
     public String platform_code;
+    public String level_id;
     public String stop_area_ids;
 
     public static final String STOP_ID_FIELD = "stop_id";
@@ -65,6 +66,7 @@ public class Stop extends Entity {
     public static final String STOP_TIMEZONE_FIELD = "stop_timezone";
     public static final String WHEELCHAIR_BOARDING_FIELD = "wheelchair_boarding";
     public static final String PLATFORM_CODE_FIELD = "platform_code";
+    public static final String LEVEL_ID_FIELD = "level_id";
     public static final String STOP_AREA_IDS_FIELD = "stop_area_ids";
 
     public static final String STOPS_FILE_NAME = "stops.txt";
@@ -84,7 +86,8 @@ public class Stop extends Entity {
         PARENT_STATION_FIELD,
         STOP_TIMEZONE_FIELD,
         WHEELCHAIR_BOARDING_FIELD,
-        PLATFORM_CODE_FIELD
+        PLATFORM_CODE_FIELD,
+        LEVEL_ID_FIELD
     };
 
     @Override
@@ -113,6 +116,7 @@ public class Stop extends Entity {
         statement.setString(oneBasedIndex++, stop_timezone);
         setIntParameter(statement, oneBasedIndex++, wheelchair_boarding);
         statement.setString(oneBasedIndex++, platform_code);
+        statement.setString(oneBasedIndex++, level_id);
         statement.setString(oneBasedIndex, stop_area_ids);
     }
 
@@ -139,13 +143,15 @@ public class Stop extends Entity {
             s.stop_lon  = getDoubleField(STOP_LON_FIELD, true, -180D, 180D);
             s.zone_id   = getStringField(ZONE_ID_FIELD, false);
             s.stop_url  = getUrlField(STOP_URL_FIELD, false);
-            s.location_type  = getIntField(LOCATION_TYPE_FIELD, false, 0, 1);
+            s.location_type  = getIntField(LOCATION_TYPE_FIELD, false, 0, 4);
             s.parent_station = getStringField(PARENT_STATION_FIELD, false);
             s.stop_timezone  = getStringField(STOP_TIMEZONE_FIELD, false);
             s.wheelchair_boarding = getIntField(WHEELCHAIR_BOARDING_FIELD, false, 0, 2);
             s.feed = feed;
             s.feed_id = feed.feedId;
             s.platform_code = getStringField(PLATFORM_CODE_FIELD, false);
+            s.level_id = getStringField(LEVEL_ID_FIELD, false);
+            getRefField(LEVEL_ID_FIELD, false, feed.levels);
             s.stop_area_ids = getStringField(STOP_AREA_IDS_FIELD, false);
             /* TODO check ref integrity later, this table self-references via parent_station */
             // Attempting to put a null key or value will cause an NPE in BTreeMap
@@ -179,6 +185,7 @@ public class Stop extends Entity {
             writeStringField(s.stop_timezone);
             writeIntField(s.wheelchair_boarding);
             writeStringField(s.platform_code);
+            writeStringField(s.level_id);
             endRecord();
         }
 
@@ -283,7 +290,8 @@ public class Stop extends Entity {
             computeCsvValue(stop.parent_station),
             computeCsvValue(stop.stop_timezone),
             computeCsvValue(stop.wheelchair_boarding),
-            computeCsvValue(stop.platform_code)
+            computeCsvValue(stop.platform_code),
+            computeCsvValue(stop.level_id)
         )));
         return csvContent.toString();
     }
